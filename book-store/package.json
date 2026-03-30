@@ -10,8 +10,11 @@
     "start": "nodemon app"
   },
   "dependencies": {
+    "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-async-handler": "^1.2.0",
     "joi": "^18.1.1",
+    "mongoose": "^9.3.3",
     "nodemon": "^3.1.14"
   }
 }
