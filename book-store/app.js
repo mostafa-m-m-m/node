@@ -1,8 +1,11 @@
 const express = require('express');
 const booksPath = require('./routes/books');
 const authorsPath = require('./routes/authors');
+const authPath = require('./routes/auth');
+const usersPath = require('./routes/users');
 const mongoose = require('mongoose');
 const logger = require('./middlewares/logger');
+const { notFound, errorHandler } = require('./middlewares/errors');
 const dotenv = require('dotenv');
 dotenv.config(); // Load environment variables from .env file
 //Connect to MongoDB
@@ -20,7 +23,14 @@ app.use(logger);
 
 app.use("/api/books", booksPath);
 app.use("/api/authors", authorsPath);
+app.use("/api/auth", authPath)
+app.use("/api/users", usersPath)
+// handel error 404  
+app.use(notFound);
 
+
+//Error Handling Middleware
+app.use(errorHandler)
 
 // Error Handling Middleware for JSON Syntax Errors
 app.use((err, req, res, next) => {
@@ -30,20 +40,20 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-// Custom 404 Handler for Unhandled Routes
-app.use((req, res) => {
-  console.log(`Unhandled Request: ${req.method} ${req.url}`);
-  res.status(404).json({ message: `Cannot ${req.method} ${req.url}` });
-});
+// // Custom 404 Handler for Unhandled Routes
+// app.use((req, res) => {
+//   console.log(`Unhandled Request: ${req.method} ${req.url}`);
+//   res.status(404).json({ message: `Cannot ${req.method} ${req.url}` });
+// });
 
-// General Error Handler
-app.use((err, req, res, next) => {
-  if (err.name === "ValidationError" || err.name === "CastError") {
-    return res.status(400).json({ message: "Data Validation Error", error: err.message });
-  }
-  console.error("Internal Server Error:", err);
-  res.status(500).json({ message: "Internal server error", error: err.message });
-});
+// // General Error Handler
+// app.use((err, req, res, next) => {
+//   if (err.name === "ValidationError" || err.name === "CastError") {
+//     return res.status(400).json({ message: "Data Validation Error", error: err.message });
+//   }
+//   console.error("Internal Server Error:", err);
+//   res.status(500).json({ message: "Internal server error", error: err.message });
+// });
 
 
 
